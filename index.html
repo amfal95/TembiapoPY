@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TembiapoPY - Sistema de Empleo</title>
+    <style>
+        /* --- PALETA DE COLORES Y VARIABLES (Estilo Paraguayo) --- */
+        :root {
+            --color-primary: #D52B1E; /* Rojo */
+            --color-secondary: #0038A8; /* Azul */
+            --color-accent: #E5A93B; /* Dorado */
+            --color-bg: #F4F6F9;
+            --color-surface: #FFFFFF;
+            --text-main: #1A1A1A;
+            --text-muted: #555555;
+            --border-radius: 8px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--color-bg);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        :focus {
+            outline: 3px solid var(--color-accent);
+            outline-offset: 2px;
+        }
+
+        /* --- PANTALLA PRINCIPAL DE LOGIN --- */
+        .login-screen {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--color-secondary) 0%, #001A4E 100%);
+            padding: 1rem;
+        }
+
+        .login-card {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+        }
+
+        .login-card::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 6px;
+            background: linear-gradient(to right, var(--color-primary) 33%, #FFF 33%, #FFF 66%, var(--color-secondary) 66%);
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+        }
+
+        .login-card h1 {
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+            color: var(--color-secondary);
+        }
+        .login-card h1 span { color: var(--color-primary); }
+
+        .login-card .help-box {
+            background: #F0F4F8;
+            padding: 0.75rem;
+            border-radius: var(--border-radius);
+            font-size: 0.85rem;
+            text-align: left;
+            margin-bottom: 1.5rem;
+            color: var(--text-muted);
+        }
+
+        /* --- CONTENEDOR DE LA APLICACIÓN INTERNA (Oculto al inicio) --- */
+        .app-container {
+            display: none; /* Se activa tras login correcto */
+        }
+
+        /* --- BARRA SUPERIOR DE USUARIO --- */
+        .user-top-bar {
+            background-color: #111;
+            color: white;
+            padding: 0.5rem 2rem;
+            font-size: 0.85rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* --- HEADER Y NAVEGACIÓN --- */
+        header {
+            background: linear-gradient(135deg, var(--color-secondary) 0%, #002366 100%);
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .header-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo-area h2 {
+            font-size: 1.8rem;
+            letter-spacing: 1px;
+            border-bottom: 3px solid var(--color-primary);
+            display: inline-block;
+            color: white;
+        }
+        .logo-area span { color: var(--color-accent); }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 1.2rem;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            border-radius: var(--border-radius);
+            transition: background 0.3s;
+            cursor: pointer;
+        }
+
+        nav a:hover, nav a.active {
+            background-color: rgba(255, 255, 255, 0.2);
+            border-bottom: 2px solid var(--color-accent);
+        }
+
+        /* --- CONTENIDO GENERAL --- */
+        main {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            min-height: 60vh;
+        }
+
+        .view-section { display: none; }
+        .view-section.active { display: block; }
+
+        h3 {
+            margin-bottom: 1.5rem;
+            color: var(--color-secondary);
+            border-left: 5px solid var(--color-primary);
+            padding-left: 0.5rem;
+        }
+
+        /* --- COMPONENTES COMUNES (Buscador, Botones, Tarjetas) --- */
+        .search-filter-box {
+            background-color: var(--color-surface);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            margin-bottom: 2rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            border: 1px solid #E0E0E0;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        input, select, textarea {
+            padding: 0.75rem;
+            border: 1px solid #CCCCCC;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            width: 100%;
+        }
+
+        button {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .btn-primary { background-color: var(--color-primary); color: white; }
+        .btn-primary:hover { background-color: #b31b10; }
+        .btn-secondary { background-color: var(--color-secondary); color: white; }
+        .btn-danger { background-color: #721c24; color: white; }
+
+        .jobs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .job-card {
+            background: var(--color-surface);
+            border: 1px solid #E2E8F0;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+        .job-card::before {
+            content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 4px;
+            background: linear-gradient(to right, var(--color-primary) 33%, #FFF 33%, #FFF 66%, var(--color-secondary) 66%);
+        }
+
+        .form-container {
+            background: white;
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            max-width: 700px;
+            margin: 0 auto 2rem auto;
+        }
+
+        /* --- DASHBOARDS / TABLAS INTERNAS --- */
+        .dashboard-list { background: white; padding: 1rem; border-radius: var(--border-radius); border: 1px solid #E2E8F0; }
+        .dashboard-item { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; border-bottom: 1px solid #EDF2F7; }
+        .dashboard-item:last-child { border-bottom: none; }
+
+        .applicant-profile-card {
+            background: #F8FAFC;
+            border: 1px solid #CBD5E1;
+            padding: 1rem;
+            margin-top: 1rem;
+            border-radius: var(--border-radius);
+        }
+
+        /* --- MODAL EMERGENTE --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.6); display: none;
+            justify-content: center; align-items: center; z-index: 1000;
+        }
+        .modal-box { background: white; padding: 2rem; border-radius: var(--border-radius); max-width: 450px; width: 90%; text-align: center; }
+        .modal-actions { display: flex; justify-content: center; gap: 1rem; margin-top: 1.5rem; }
+        .modal-actions-column { display: flex; flex-direction: column; gap: 1rem; margin-top: 1.5rem; }
+        .modal-actions-row { display: flex; justify-content: center; gap: 0.5rem; margin-top: 0.5rem; flex-wrap: wrap; }
+        .detail-row { display: flex; justify-content: space-between; padding: 0.4rem 0; border-bottom: 1px dashed #eee; }
+        .detail-label { font-weight: bold; color: var(--color-muted); }
+        .detail-value { color: var(--text-main); }
+        .status-badge { display: inline-block; padding: 0.25rem 0.6rem; border-radius: 12px; font-size: 0.8rem; font-weight: bold; }
+        .status-applied { background: #e3f2fd; color: #1565c0; }
+        .status-interview { background: #e8f5e9; color: #2e7d32; }
+
+        /* --- TOAST / NOTIFICACIÓN FLOTANTE --- */
+        .toast-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, var(--color-secondary) 0%, #002366 100%);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+            z-index: 2000;
+            font-weight: bold;
+            font-size: 1rem;
+            display: none;
+            animation: slideIn 0.4s ease-out, fadeOut 0.4s ease-in 3.6s forwards;
+            border-left: 4px solid var(--color-accent);
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(120%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+
+        .toast-warning {
+            background: linear-gradient(135deg, #ef6c00 0%, #b23b00 100%);
+            border-left: 4px solid #ffcc80;
+        }
+        .toast-success {
+            background: linear-gradient(135deg, #2e7d32 0%, #1b5e20 100%);
+            border-left: 4px solid #81c784;
+        }
+
+        footer { text-align: center; padding: 2rem; background-color: #222; color: white; font-size: 0.9rem; margin-top: 4rem;}
+
+        /* --- Estilo para el icono en el login --- */
+        .login-icon {
+            width: 80px;
+            height: auto;
+            margin-bottom: 0.5rem;
+        }
+        .login-card h1 {
+            margin-top: 0;
+        }
+
+        @media (max-width: 768px) {
+            .login-card {
+                padding: 1.5rem;
+                max-width: 100%;
+            }
+            .login-card h1 {
+                font-size: 1.6rem;
+            }
+            .login-icon {
+                width: 60px;
+            }
+            header {
+                padding: 0.8rem 1rem;
+            }
+            .header-container {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            nav ul {
+                flex-wrap: wrap;
+                gap: 0.5rem;
+                margin-top: 0.5rem;
+            }
+            nav a {
+                padding: 0.4rem 0.6rem;
+                font-size: 0.85rem;
+            }
+            .user-top-bar {
+                padding: 0.5rem 1rem;
+                font-size: 0.75rem;
+            }
+            main {
+                margin: 1rem auto;
+                padding: 0 0.8rem;
+            }
+            h3 {
+                font-size: 1.1rem;
+            }
+            .jobs-grid {
+                grid-template-columns: 1fr;
+            }
+            .job-card {
+                padding: 1rem;
+            }
+            .form-container {
+                padding: 1.2rem;
+            }
+            .search-filter-box {
+                grid-template-columns: 1fr;
+                padding: 1rem;
+            }
+            .modal-box {
+                max-width: 95%;
+                padding: 1.2rem;
+            }
+            .toast-notification {
+                font-size: 0.85rem;
+                padding: 0.8rem 1rem;
+                right: 10px;
+                top: 10px;
+                max-width: 90%;
+            }
+            button {
+                padding: 0.6rem 1rem;
+                font-size: 0.9rem;
+            }
+            input, select, textarea {
+                padding: 0.6rem;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .login-card {
+                padding: 1rem;
+            }
+            .login-card h1 {
+                font-size: 1.3rem;
+            }
+            nav ul {
+                gap: 0.3rem;
+            }
+            nav a {
+                padding: 0.3rem 0.5rem;
+                font-size: 0.8rem;
+            }
+            .dashboard-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. PANTALLA DE INICIO DE SESIÓN OBLIGATORIA -->
+    <div id="view-login" class="login-screen">
+        <div class="login-card">
+            <!-- Icono superior -->
+            <img src="icono.png" alt="TembiapoPY Icono" class="login-icon">
+            <h1>Tembiapo<span>PY</span></h1>
+            <!-- Se eliminó la frase "Acceso al Portal Laboral" y el cuadro de cuentas de prueba -->
+
+            <div class="form-group" style="text-align: left;">
+                <label for="login-username">Nombre de Usuario</label>
+                <input type="text" id="login-username" placeholder="Ingresá tu usuario">
+            </div>
+            <div class="form-group" style="text-align: left;">
+                <label for="login-password">Contraseña</label>
+                <input type="password" id="login-password" placeholder="Ingresá tu contraseña">
+            </div>
+
+            <button class="btn-primary" style="width: 100%; margin-top: 0.5rem;" onclick="processLogin()">INICIAR</button>
+        </div>
+    </div>
+
+
+    <!-- 2. CONTENEDOR DE LA APLICACIÓN (OCULTO AL INICIO) -->
+    <div id="main-app" class="app-container">
+        
+        <!-- Barra superior informativa -->
+        <div class="user-top-bar">
+            <div>Conectado como: <span id="display-user-role" style="font-weight: bold; color: var(--color-accent);"></span></div>
+            <button class="btn-danger" style="padding: 2px 10px; font-size: 0.8rem;" onclick="processLogout()">Cerrar Sesión</button>
+        </div>
+
+        <!-- Cabecera y Menús Dinámicos -->
+        <header>
+            <div class="header-container">
+                <div class="logo-area">
+                    <h2>Tembiapo<span>PY</span></h2>
+                </div>
+                <nav role="navigation">
+                    <!-- Los enlaces cambian por Javascript según el Rol -->
+                    <ul id="dynamic-nav-menu"></ul>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Cuerpo de Vistas -->
+        <main>
+            
+            <!-- VISTAS DEL POSTULANTE -->
+            <!-- Ofertas (Inicio Postulante) -->
+            <section id="view-postulante-home" class="view-section">
+                <h3>Ofertas Laborales Disponibles</h3>
+                <div class="search-filter-box">
+                    <div class="form-group">
+                        <label for="filter-search">Buscar por Puesto o Empresa</label>
+                        <input type="text" id="filter-search" placeholder="Ej: Carpintero, Informático..." oninput="filterJobs()">
+                    </div>
+                    <div class="form-group">
+                        <label for="filter-profile">Rubro</label>
+                        <select id="filter-profile" onchange="filterJobs()">
+                            <option value="">Todos los rubros</option>
+                            <option value="Albañil">Albañil</option>
+                            <option value="Plomero">Plomero</option>
+                            <option value="Carpintero">Carpintero</option>
+                            <option value="Informático">Informático</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="jobs-grid" id="jobs-container"></div>
+            </section>
+
+            <!-- Perfil / Currículum -->
+            <section id="view-postulante-profile" class="view-section">
+                <div class="form-container">
+                    <h3>Mi Perfil Profesional / Currículum</h3>
+                    <form id="profile-form" onsubmit="saveUserProfile(event)">
+                        <div class="form-group"><label>Nombre y Apellido</label><input type="text" id="p-name" required></div>
+                        <div class="form-group"><label>N° Documento (C.I.)</label><input type="text" id="p-doc" required></div>
+                        <div class="form-group"><label>Fecha de Nacimiento</label><input type="date" id="p-birth" required></div>
+                        <div class="form-group"><label>Correo Electrónico</label><input type="email" id="p-email" required></div>
+                        <div class="form-group"><label>N° de Celular</label><input type="tel" id="p-phone" required></div>
+                        <div class="form-group">
+                            <label>Perfil Oficio</label>
+                            <select id="p-profile">
+                                <option value="Albañil">Albañil</option>
+                                <option value="Plomero">Plomero</option>
+                                <option value="Carpintero">Carpintero</option>
+                                <option value="Informático">Informático</option>
+                            </select>
+                        </div>
+                        <div class="sub-section-form">
+                            <h4>Agregar Experiencia Laboral</h4>
+                            <input type="text" id="exp-company" placeholder="Empresa" style="margin-bottom:0.5degrem;">
+                            <input type="text" id="exp-area" placeholder="Cargo/Área">
+                            <button type="button" class="btn-secondary" style="margin-top:0.5rem; padding:5px 10px; font-size:0.9rem;" onclick="addExperience()">+ Añadir</button>
+                            <div id="experience-list" style="margin-top:0.5rem;"></div>
+                        </div>
+                        <button type="submit" class="btn-primary" style="width: 100%; margin-top:1.5rem;">Guardar Perfil</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Mis Postulaciones -->
+            <section id="view-postulante-apps" class="view-section">
+                <div class="form-container">
+                    <h3>Mis Postulaciones Realizadas</h3>
+                    <div class="dashboard-list" id="my-apps-container"></div>
+                </div>
+            </section>
+
+
+            <!-- VISTAS DE LA EMPRESA -->
+            <!-- Publicar Vacante -->
+            <section id="view-empresa-publish" class="view-section">
+                <div class="form-container">
+                    <h3>Publicar Nueva Vacante de Empleo</h3>
+                    <form id="job-form" onsubmit="publishJob(event)">
+                        <div class="form-group"><label>Nombre de la Empresa</label><input type="text" id="f-company" required placeholder="Ej: Metalúrgica Asunción"></div>
+                        <div class="form-group"><label>Nombre del Puesto</label><input type="text" id="f-vacancy" required placeholder="Ej: Plomero Oficial"></div>
+                        <div class="form-group"><label>Salario Ofertado</label><input type="text" id="f-salary" required placeholder="Gs. 3.200.000"></div>
+                        <div class="form-group">
+                            <label>Perfil Requerido</label>
+                            <select id="f-profile">
+                                <option value="Albañil">Albañil</option>
+                                <option value="Plomero">Plomero</option>
+                                <option value="Carpintero">Carpintero</option>
+                                <option value="Informático">Informático</option>
+                            </select>
+                        </div>
+                        <div class="form-group"><label>Ubicación</label><input type="text" id="f-location" required placeholder="Ej: San Lorenzo"></div>
+                        <button type="submit" class="btn-primary" style="width: 100%;">Publicar Vacante</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Empleos Publicados -->
+            <section id="view-empresa-jobs" class="view-section">
+                <div class="form-container">
+                    <h3>Mis Empleos Publicados</h3>
+                    <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:1rem;">Lista global de vacantes activas que podés dar de baja del repositorio.</p>
+                    <div class="dashboard-list" id="company-jobs-container"></div>
+                </div>
+            </section>
+
+            <!-- Ver Postulantes -->
+            <section id="view-empresa-candidates" class="view-section">
+                <div class="form-container">
+                    <h3>Personas Postuladas a tus Empleos</h3>
+                    <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:1rem;">Visualizá las postulaciones en tiempo real y el Currículum Vitae cargado por el interesado.</p>
+                    <div id="company-candidates-container"></div>
+                </div>
+            </section>
+
+        </main>
+
+        <footer>
+            <p>&copy; 2026 TembiapoPY</p>
+        </footer>
+    </div>
+
+    <!-- TOAST DE NOTIFICACIÓN FLOTANTE -->
+    <div class="toast-notification" id="welcome-toast"></div>
+
+    <!-- MODAL DE CONFIRMACIÓN DE POSTULACIÓN -->
+    <div class="modal-overlay" id="confirm-modal">
+        <div class="modal-box">
+            <h4 style="color:var(--color-secondary); font-size:1.3rem;">Confirmar Inscripción</h4>
+            <p id="modal-text" style="margin: 1rem 0; font-size:0.95rem;"></p>
+            <div class="modal-actions">
+                <button class="btn-danger" onclick="closeModal()">Cancelar</button>
+                <button class="btn-primary" id="modal-action-btn">Confirmar Postulación</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE CONVOCATORIA A ENTREVISTA -->
+    <div class="modal-overlay" id="interview-modal">
+        <div class="modal-box">
+            <h4 style="color:var(--color-secondary); font-size:1.3rem;">Convocar a Entrevista</h4>
+            <p id="interview-modal-text" style="margin: 1rem 0; font-size:0.95rem;"></p>
+            <div style="text-align: left; margin-top: 1rem;">
+                <div class="form-group">
+                    <label>Fecha de la Entrevista</label>
+                    <input type="date" id="interview-date">
+                </div>
+                <div class="form-group">
+                    <label>Hora de la Entrevista</label>
+                    <input type="time" id="interview-time">
+                </div>
+                <div class="form-group">
+                    <label>Lugar de la Entrevista</label>
+                    <input type="text" id="interview-location" placeholder="Ej: Oficina Central, Calle Principal 123">
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-danger" onclick="closeInterviewModal()">Cancelar</button>
+                <button class="btn-primary" id="interview-action-btn">Enviar Convocatoria</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE DETALLE DE POSTULACIÓN -->
+    <div class="modal-overlay" id="detail-modal">
+        <div class="modal-box" style="max-width: 500px; text-align: left;">
+            <h4 style="color:var(--color-secondary); font-size:1.3rem; text-align: center;">Detalle de la Postulación</h4>
+            <div id="detail-modal-content" style="margin: 1rem 0; font-size:0.95rem; line-height: 1.6;"></div>
+            <div class="modal-actions">
+                <button class="btn-danger" onclick="closeDetailModal()">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- --- LÓGICA JAVASCRIPT LOCAL --- -->
+    <script>
+        // Datos Iniciales Base
+        const defaultJobs = [
+            { id: 1, company: "Obras Luque S.A.", vacancy: "Oficial Albañil", salary: "Gs. 3.100.000", profile: "Albañil", location: "Luque" },
+            { id: 2, company: "AsuTech S.A.", vacancy: "Técnico Informático", salary: "Gs. 4.000.000", profile: "Informático", location: "Asunción" }
+        ];
+
+        // Datos del CV por defecto asignados al usuario1 (Postulante) para facilitar las pruebas
+        const defaultUserProfile = {
+            name: "Ramón Benítez", doc: "4.567.890", birth: "1995-05-12", email: "ramon.benitez@gmail.com", phone: "0981 123456", profile: "Informático",
+            experiences: [{ comp: "Taller Computación CDE", area: "Soporte Técnico" }]
+        };
+
+        let currentRole = ""; 
+        let tempExperiences = [];
+        let jobTarget = null;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            if (!localStorage.getItem("jobs")) localStorage.setItem("jobs", JSON.stringify(defaultJobs));
+            if (!localStorage.getItem("applications")) localStorage.setItem("applications", JSON.stringify([]));
+            if (!localStorage.getItem("userProfile")) localStorage.setItem("userProfile", JSON.stringify(defaultUserProfile));
+        });
+
+        // Variables globales para modales adicionales
+        let interviewJobId = null;
+        let detailApplicationId = null;
+
+        // 1. PROCESO DE INICIO DE SESIÓN
+        function processLogin() {
+            const user = document.getElementById("login-username").value.trim();
+            const pass = document.getElementById("login-password").value;
+
+            if (user === "usuario1" && pass === "123456") {
+                currentRole = "postulante";
+            } else if (user === "empresa1" && pass === "123456") {
+                currentRole = "empresa";
+            } else {
+                showFloatingToast("Credenciales inválidas. Revisá los datos de prueba sugeridos.", "toast-warning");
+                return;
+            }
+
+            // Cambiar UI de Login a Aplicación Interna
+            document.getElementById("view-login").style.display = "none";
+            document.getElementById("main-app").style.display = "block";
+            
+            document.getElementById("display-user-role").innerText = currentRole.toUpperCase();
+
+            showFloatingToast("¡BIENVENIDO A TembiapoPY!");
+
+            // Si es postulante, verificar convocatorias pendientes
+            if (currentRole === "postulante") {
+                checkPendingInterviews();
+            }
+
+            buildMenu();
+        }
+
+        function checkPendingInterviews() {
+            const apps = JSON.parse(localStorage.getItem("applications")) || [];
+            const pendingApps = apps.filter(a => a.interviewDate && a.interviewTime && a.interviewLocation);
+            if (pendingApps.length > 0) {
+                showFloatingToast(`Tenés ${pendingApps.length} convocatoria(s) a entrevista pendiente(s).`, "toast-success");
+            }
+        }
+
+        function showFloatingToast(message, extraClass = "") {
+            const toast = document.getElementById("welcome-toast");
+            toast.textContent = message;
+            toast.className = "toast-notification " + extraClass;
+            toast.style.display = "block";
+            toast.style.animation = "none";
+            void toast.offsetHeight;
+            toast.style.animation = "slideIn 0.4s ease-out, fadeOut 0.4s ease-in 3.6s forwards";
+            setTimeout(() => { toast.style.display = "none"; }, 4000);
+        }
+
+        // --- FUNCIONES PARA MODALES DE CONVOCATORIA ---
+        function openInterviewModal(appId, jobId) {
+            interviewJobId = jobId;
+            document.getElementById("interview-modal-text").innerHTML = `Vas a convocar a una entrevista a un postulante.<br>Completá los datos de la entrevista.`;
+            document.getElementById("interview-date").value = "";
+            document.getElementById("interview-time").value = "";
+            document.getElementById("interview-location").value = "";
+            document.getElementById("interview-action-btn").onclick = () => saveInterview(appId);
+            document.getElementById("interview-modal").style.display = "flex";
+        }
+
+        function closeInterviewModal() {
+            document.getElementById("interview-modal").style.display = "none";
+            interviewJobId = null;
+        }
+
+        function saveInterview(appId) {
+            const date = document.getElementById("interview-date").value;
+            const time = document.getElementById("interview-time").value;
+            const location = document.getElementById("interview-location").value.trim();
+
+            if (!date || !time || !location) {
+                showFloatingToast("Completá todos los campos de la entrevista.", "toast-warning");
+                return;
+            }
+
+            const apps = JSON.parse(localStorage.getItem("applications")) || [];
+            const appIndex = apps.findIndex(a => a.id === appId);
+            if (appIndex === -1) return;
+
+            apps[appIndex].interviewDate = date;
+            apps[appIndex].interviewTime = time;
+            apps[appIndex].interviewLocation = location;
+            localStorage.setItem("applications", JSON.stringify(apps));
+
+            closeInterviewModal();
+            renderCompanyCandidates();
+            showFloatingToast("Convocatoria enviada exitosamente.", "toast-success");
+        }
+
+        // --- FUNCIONES PARA DETALLE Y ELIMINACIÓN DE POSTULACIONES (POSTULANTE) ---
+        function openDetailModal(appId) {
+            const apps = JSON.parse(localStorage.getItem("applications")) || [];
+            const app = apps.find(a => a.id === appId);
+            if (!app) return;
+            detailApplicationId = appId;
+
+            const cv = app.applicantCV || {};
+            const content = document.getElementById("detail-modal-content");
+            
+            let interviewInfo = "";
+            if (app.interviewDate && app.interviewTime && app.interviewLocation) {
+                interviewInfo = `
+                    <div style="background: #e8f5e9; border: 1px solid #c8e6c9; border-radius: 6px; padding: 0.8rem; margin-top: 0.5rem;">
+                        <strong style="color: #2e7d32;">CONVOCATORIA A ENTREVISTA</strong><br>
+                        <span class="detail-label">Fecha:</span> ${app.interviewDate}<br>
+                        <span class="detail-label">Hora:</span> ${app.interviewTime}<br>
+                        <span class="detail-label">Lugar:</span> ${app.interviewLocation}
+                    </div>
+                `;
+            }
+
+            content.innerHTML = `
+                <div class="detail-row"><span class="detail-label">Vacante:</span> <span class="detail-value">${app.vacancy}</span></div>
+                <div class="detail-row"><span class="detail-label">Empresa:</span> <span class="detail-value">${app.company}</span></div>
+                <div class="detail-row"><span class="detail-label">Ubicación:</span> <span class="detail-value">${app.location}</span></div>
+                <div class="detail-row"><span class="detail-label">Salario:</span> <span class="detail-value">${app.salary || "No especificado"}</span></div>
+                <div class="detail-row"><span class="detail-label">Postulante:</span> <span class="detail-value">${cv.name || "No cargado"}</span></div>
+                <div class="detail-row"><span class="detail-label">C.I.:</span> <span class="detail-value">${cv.doc || "N/A"}</span></div>
+                <div class="detail-row"><span class="detail-label">Celular:</span> <span class="detail-value">${cv.phone || "N/A"}</span></div>
+                ${interviewInfo}
+            `;
+
+            document.getElementById("detail-modal").style.display = "flex";
+        }
+
+        function closeDetailModal() {
+            document.getElementById("detail-modal").style.display = "none";
+            detailApplicationId = null;
+        }
+
+        function deleteMyApplication(appId) {
+            if (!confirm("¿Estás seguro/a de eliminar esta postulación?")) return;
+            
+            let apps = JSON.parse(localStorage.getItem("applications")) || [];
+            apps = apps.filter(a => a.id !== appId);
+            localStorage.setItem("applications", JSON.stringify(apps));
+            
+            renderMyApplications();
+            showFloatingToast("Postulación eliminada correctamente.", "toast-success");
+        }
+
+        function processLogout() {
+            currentRole = "";
+            document.getElementById("login-username").value = "";
+            document.getElementById("login-password").value = "";
+            document.getElementById("main-app").style.display = "none";
+            document.getElementById("view-login").style.display = "flex";
+        }
+
+        // 2. CONSTRUCCIÓN DINÁMICA DEL MENÚ SEGÚN EL ROL
+        function buildMenu() {
+            const menu = document.getElementById("dynamic-nav-menu");
+            menu.innerHTML = "";
+
+            if (currentRole === "postulante") {
+                menu.innerHTML = `
+                    <li><a id="m-p-home" onclick="changeSection('postulante-home')">Ofertas</a></li>
+                    <li><a id="m-p-profile" onclick="changeSection('postulante-profile')">Mi Perfil</a></li>
+                    <li><a id="m-p-apps" onclick="changeSection('postulante-apps')">Mis Postulaciones</a></li>
+                `;
+                changeSection('postulante-home');
+            } else if (currentRole === "empresa") {
+                menu.innerHTML = `
+                    <li><a id="m-e-publish" onclick="changeSection('empresa-publish')">Publicar Vacante</a></li>
+                    <li><a id="m-e-jobs" onclick="changeSection('empresa-jobs')">Empleos Publicados</a></li>
+                    <li><a id="m-e-candidates" onclick="changeSection('empresa-candidates')">Ver Postulantes</a></li>
+                `;
+                changeSection('empresa-publish');
+            }
+        }
+
+        // Navegación SPA interna
+        function changeSection(sectionId) {
+            document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+
+            document.getElementById(`view-${sectionId}`).classList.add('active');
+            
+            // Marcar enlace activo (Manejo de prefijo m- de menú)
+            const activeLink = document.getElementById(`m-${sectionId}`);
+            if(activeLink) activeLink.classList.add('active');
+
+            // Cargas reactivas de información por sección
+            if (sectionId === 'postulante-home') renderJobsGrid();
+            if (sectionId === 'postulante-profile') loadUserProfile();
+            if (sectionId === 'postulante-apps') renderMyApplications();
+            if (sectionId === 'empresa-jobs') renderCompanyJobs();
+            if (sectionId === 'empresa-candidates') renderCompanyCandidates();
+        }
+
+        /* --- LÓGICA DE POSTULANTE --- */
+        function renderJobsGrid(filteredList = null) {
+            const container = document.getElementById("jobs-container");
+            container.innerHTML = "";
+            const jobs = filteredList || JSON.parse(localStorage.getItem("jobs")) || [];
+
+            if(jobs.length === 0){
+                container.innerHTML = `<p style="grid-column: 1/-1; text-align:center;">No hay vacantes correspondientes.</p>`;
+                return;
+            }
+
+            jobs.forEach(job => {
+                const card = document.createElement("div");
+                card.className = "job-card";
+                card.innerHTML = `
+                    <div>
+                        <h4 style="color:var(--color-secondary);">${job.vacancy}</h4>
+                        <div style="font-weight:bold; color:var(--color-primary); margin-bottom:0.5rem;">${job.company}</div>
+                        <p style="font-size:0.9rem;"><strong>Salario:</strong> ${job.salary}</p>
+                        <p style="font-size:0.9rem;"><strong>Ubicación:</strong> ${job.location}</p>
+                        <p style="font-size:0.9rem;"><strong>Rubro requerido:</strong> ${job.profile}</p>
+                    </div>
+                    <button class="btn-primary" style="margin-top:1rem;" onclick="openApplyModal(${job.id})">Postularme</button>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function filterJobs() {
+            const search = document.getElementById("filter-search").value.toLowerCase();
+            const profile = document.getElementById("filter-profile").value;
+            const allJobs = JSON.parse(localStorage.getItem("jobs")) || [];
+
+            const filtered = allJobs.filter(j => {
+                const matchesSearch = j.vacancy.toLowerCase().includes(search) || j.company.toLowerCase().includes(search);
+                const matchesProfile = profile === "" || j.profile === profile;
+                return matchesSearch && matchesProfile;
+            });
+            renderJobsGrid(filtered);
+        }
+
+        function openApplyModal(jobId) {
+            const jobs = JSON.parse(localStorage.getItem("jobs")) || [];
+            jobTarget = jobs.find(j => j.id === jobId);
+            if (!jobTarget) return;
+
+            document.getElementById("modal-text").innerHTML = `¿Querés inscribirte a la oferta de <strong>${jobTarget.vacancy}</strong> de <strong>${jobTarget.company}</strong>?<br>Se adjuntará tu CV actual automáticamente.`;
+            document.getElementById("modal-action-btn").onclick = confirmApply;
+            document.getElementById("confirm-modal").style.display = "flex";
+        }
+
+        function closeModal() {
+            document.getElementById("confirm-modal").style.display = "none";
+            jobTarget = null;
+        }
+
+        function confirmApply() {
+            if (!jobTarget) return;
+            const apps = JSON.parse(localStorage.getItem("applications")) || [];
+            
+            // Verificar duplicados
+            if (apps.some(a => a.jobId === jobTarget.id)) {
+                showFloatingToast("Ya estás registrado en este puesto laboral.", "toast-warning");
+                closeModal();
+                return;
+            }
+
+            // Adquirir currículum actual del localstorage
+            const userProfile = JSON.parse(localStorage.getItem("userProfile")) || {};
+
+            apps.push({
+                id: Date.now(),
+                jobId: jobTarget.id,
+                vacancy: jobTarget.vacancy,
+                company: jobTarget.company,
+                location: jobTarget.location,
+                salary: jobTarget.salary,
+                applicantCV: userProfile,
+                interviewDate: null,
+                interviewTime: null,
+                interviewLocation: null
+            });
+
+            localStorage.setItem("applications", JSON.stringify(apps));
+            showFloatingToast("¡Postulación procesada con éxito!", "toast-success");
+            closeModal();
+        }
+
+        function loadUserProfile() {
+            const profile = JSON.parse(localStorage.getItem("userProfile"));
+            if(profile) {
+                document.getElementById("p-name").value = profile.name || "";
+                document.getElementById("p-doc").value = profile.doc || "";
+                document.getElementById("p-birth").value = profile.birth || "";
+                document.getElementById("p-email").value = profile.email || "";
+                document.getElementById("p-phone").value = profile.phone || "";
+                document.getElementById("p-profile").value = profile.profile || "Albañil";
+                tempExperiences = profile.experiences || [];
+                renderExperiencesUI();
+            }
+        }
+
+        function addExperience() {
+            const comp = document.getElementById("exp-company").value.trim();
+            const area = document.getElementById("exp-area").value.trim();
+            if(!comp || !area) return;
+
+            tempExperiences.push({ comp, area });
+            document.getElementById("exp-company").value = "";
+            document.getElementById("exp-area").value = "";
+            renderExperiencesUI();
+        }
+
+        function renderExperiencesUI() {
+            const div = document.getElementById("experience-list");
+            div.innerHTML = "";
+            tempExperiences.forEach(e => {
+                const el = document.createElement("div");
+                el.style = "background:#eee; padding:3px 8px; font-size:0.85rem; margin-top:2px; border-radius:4px;";
+                el.innerText = `• ${e.area} en ${e.comp}`;
+                div.appendChild(el);
+            });
+        }
+
+        function saveUserProfile(event) {
+            event.preventDefault();
+            const profile = {
+                name: document.getElementById("p-name").value,
+                doc: document.getElementById("p-doc").value,
+                birth: document.getElementById("p-birth").value,
+                email: document.getElementById("p-email").value,
+                phone: document.getElementById("p-phone").value,
+                profile: document.getElementById("p-profile").value,
+                experiences: tempExperiences
+            };
+            localStorage.setItem("userProfile", JSON.stringify(profile));
+            showFloatingToast("Currículum guardado de forma local.", "toast-success");
+        }
+
+        function renderMyApplications() {
+            const container = document.getElementById("my-apps-container");
+            container.innerHTML = "";
+            const apps = JSON.parse(localStorage.getItem("applications")) || [];
+
+            if(apps.length === 0) {
+                container.innerHTML = `<p style="text-align:center; color:gray;">No te has postulado a ningún puesto todavía.</p>`;
+                return;
+            }
+
+            apps.forEach(app => {
+                const item = document.createElement("div");
+                item.className = "dashboard-item";
+                const interviewBadge = (app.interviewDate && app.interviewTime && app.interviewLocation)
+                    ? `<span style="font-size:0.75rem; background:#c8e6c9; color:#2e7d32; padding:3px 8px; border-radius:20px; font-weight:bold; margin-left: 0.5rem;">Convocado</span>`
+                    : "";
+                item.innerHTML = `
+                    <div>
+                        <strong>${app.vacancy}</strong> — <span style="color:var(--color-primary); font-weight:500;">${app.company}</span> (${app.location})
+                        ${interviewBadge}
+                    </div>
+                    <div class="modal-actions-row">
+                        <button class="btn-secondary" style="padding:4px 8px; font-size:0.8rem;" onclick="openDetailModal(${app.id})">Ver Detalle</button>
+                        <button class="btn-danger" style="padding:4px 8px; font-size:0.8rem;" onclick="deleteMyApplication(${app.id})">Borrar</button>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+
+        /* --- LÓGICA DE EMPRESA --- */
+        function publishJob(event) {
+            event.preventDefault();
+            const jobs = JSON.parse(localStorage.getItem("jobs")) || [];
+            
+            const newJob = {
+                id: Date.now(),
+                company: document.getElementById("f-company").value,
+                vacancy: document.getElementById("f-vacancy").value,
+                salary: document.getElementById("f-salary").value,
+                profile: document.getElementById("f-profile").value,
+                location: document.getElementById("f-location").value
+            };
+
+            jobs.push(newJob);
+            localStorage.setItem("jobs", JSON.stringify(jobs));
+            
+            showFloatingToast("¡Vacante lanzada exitosamente en el feed principal!", "toast-success");
+            document.getElementById("job-form").reset();
+            changeSection('empresa-jobs');
+        }
+
+        function renderCompanyJobs() {
+            const container = document.getElementById("company-jobs-container");
+            container.innerHTML = "";
+            const jobs = JSON.parse(localStorage.getItem("jobs")) || [];
+
+            if(jobs.length === 0) {
+                container.innerHTML = `<p style="text-align:center; color:gray;">No hay anuncios tuyos publicados.</p>`;
+                return;
+            }
+
+            jobs.forEach(job => {
+                const item = document.createElement("div");
+                item.className = "dashboard-item";
+                item.innerHTML = `
+                    <div><strong>${job.vacancy}</strong> en <em>${job.company}</em> (${job.location})</div>
+                    <button class="btn-danger" style="padding:4px 8px; font-size:0.8rem;" onclick="removeCompanyJob(${job.id})">Borrar</button>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function removeCompanyJob(id) {
+            if(confirm("¿Estás seguro/a de eliminar este anuncio laboral?")){
+                let jobs = JSON.parse(localStorage.getItem("jobs")) || [];
+                jobs = jobs.filter(j => j.id !== id);
+                localStorage.setItem("jobs", JSON.stringify(jobs));
+
+                // Remover postulaciones asociadas a ese empleo
+                let apps = JSON.parse(localStorage.getItem("applications")) || [];
+                apps = apps.filter(a => a.jobId !== id);
+                localStorage.setItem("applications", JSON.stringify(apps));
+
+                renderCompanyJobs();
+            }
+        }
+
+        function renderCompanyCandidates() {
+            const container = document.getElementById("company-candidates-container");
+            container.innerHTML = "";
+            const apps = JSON.parse(localStorage.getItem("applications")) || [];
+
+            if(apps.length === 0) {
+                container.innerHTML = `<p style="text-align:center; color:gray; padding:1rem; border:1px dashed #ccc; background:#fff;">Nadie se ha postulado a tus ofertas de momento.</p>`;
+                return;
+            }
+
+            apps.forEach(app => {
+                const cv = app.applicantCV || {};
+                const expHTML = cv.experiences && cv.experiences.length > 0 
+                    ? cv.experiences.map(e => `<li>${e.area} en ${e.comp}</li>`).join("")
+                    : "<li>Sin experiencia laboral declarada.</li>";
+
+                const interviewInfo = (app.interviewDate && app.interviewTime && app.interviewLocation)
+                    ? `<div style="margin-top:0.3rem; font-size:0.85rem; background:#e8f5e9; padding:0.3rem 0.5rem; border-radius:4px; border:1px solid #c8e6c9;">
+                            <strong>Entrevista:</strong> ${app.interviewDate} a las ${app.interviewTime} - <em>${app.interviewLocation}</em>
+                       </div>`
+                    : "";
+
+                const card = document.createElement("div");
+                card.className = "applicant-profile-card";
+                card.innerHTML = `
+                    <div style="border-bottom: 1px solid #CBD5E1; padding-bottom: 0.5rem; margin-bottom: 0.5rem; display:flex; justify-content:space-between; align-items:center;">
+                        <div>Puesto Solicitado: <strong style="color:var(--color-secondary);">${app.vacancy}</strong> (Empresa: ${app.company})</div>
+                        <span style="font-size:0.75rem; background:var(--color-accent); color:#fff; padding:2px 6px; border-radius:4px; font-weight:bold;">NUEVO POSTULANTE</span>
+                    </div>
+                    <p><strong>Nombre:</strong> ${cv.name || "No cargado"}</p>
+                    <p><strong>N° C.I.:</strong> ${cv.doc || "N/A"} | <strong>F. Nacimiento:</strong> ${cv.birth || "N/A"}</p>
+                    <p><strong>Contacto:</strong> Cel: ${cv.phone || "N/A"} — Correo: ${cv.email || "N/A"}</p>
+                    <p><strong>Oficio Principal:</strong> <span style="background:#0038A8; color:#fff; padding:1px 5px; border-radius:3px; font-size:0.85rem;">${cv.profile || "N/A"}</span></p>
+                    <div style="margin-top:0.5rem;">
+                        <strong>Trayectoria / Experiencia adjunta:</strong>
+                        <ul style="margin-left:1.2rem; font-size:0.9rem; color:#444;">
+                            ${expHTML}
+                        </ul>
+                    </div>
+                    ${interviewInfo}
+                    <div class="modal-actions-row" style="margin-top: 0.8rem; justify-content: flex-end;">
+                        ${!app.interviewDate ? `<button class="btn-primary" style="padding:4px 10px; font-size:0.8rem;" onclick="openInterviewModal(${app.id}, ${app.jobId})">Convocar a Entrevista</button>` : ""}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+    </script>
+</body>
+</html>
